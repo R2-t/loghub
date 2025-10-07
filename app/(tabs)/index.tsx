@@ -1,98 +1,161 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import {FlatList, Pressable, ScrollView, View, Text, StyleSheet} from "react-native";
+import FeaturedGuide, {FeaturedGuideProps} from "@/components/featured-guide";
+import WeekendTrip, {WeekendTripProps} from "@/components/weekend-trip";
+import PopularDestination, {PopularDestinationProps} from "@/components/popular-destination";
+import {SafeAreaProvider, SafeAreaView} from "react-native-safe-area-context";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
-
-export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
-
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
-  );
+interface FeaturedGuideData extends FeaturedGuideProps {
+    id: string;
 }
 
+interface WeekendTripData extends WeekendTripProps {
+    id: string;
+}
+
+interface PopularDestinationData extends PopularDestinationProps {
+    id: string;
+}
+
+// Sample data
+const featuredGuidesData: FeaturedGuideData[] = [
+    {
+        id: '1',
+        image: 'https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=400',
+        title: 'Scotland Guide',
+        description: 'Visited Scotland for 6 days in May 2025',
+        author: 'Charlotte',
+        views: '76',
+    },
+    {
+        id: '2',
+        image: 'https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?w=400',
+        title: 'Brescia in half a day',
+        description: 'Brescia is a city where history and charm intertwine',
+        author: 'Simone',
+        views: '82',
+    },
+];
+
+const weekendTripsData: WeekendTripData[] = [
+    {
+        id: '1',
+        image: 'https://images.unsplash.com/photo-1568737485-d6d327838fdf?w=400',
+        title: 'Villa de Leyva',
+    },
+    {
+        id: '2',
+        image: 'https://images.unsplash.com/photo-1568632234157-ce7aecd03d0d?w=400',
+        title: 'Bogota',
+    },
+    {
+        id: '3',
+        image: 'https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?w=400',
+        title: 'Medellín',
+    },
+];
+
+const popularDestinationsData: PopularDestinationData[] = [
+    {
+        id: '1',
+        image: 'https://images.unsplash.com/photo-1528164344705-47542687000d?w=300',
+        title: 'example'
+    },
+    {
+        id: '2',
+        image: 'https://images.unsplash.com/photo-1490644658840-3f2e3f8c5625?w=300',
+        title: 'example'
+    },
+    {
+        id: '3',
+        image: 'https://images.unsplash.com/photo-1513581166391-887a96ddeafd?w=300',
+        title: 'example'
+    },
+];
+
+export default function App() {
+    const renderFeaturedGuide = ({ item }: { item: FeaturedGuideData }) => (
+        <FeaturedGuide
+            image={item.image}
+            title={item.title}
+            description={item.description}
+            author={item.author}
+            views={item.views}
+        />
+    );
+
+    const renderWeekendTrip = ({ item }: { item: WeekendTripData }) => (
+        <WeekendTrip image={item.image} title={item.title} />
+    );
+
+    const renderPopularDestination = ({ item }: { item: PopularDestinationData }) => (
+        <PopularDestination image={item.image} title={item.title}/>
+    );
+
+    return (
+        <ScrollView showsVerticalScrollIndicator={false}>
+            <SafeAreaView style={styles.container}>
+
+                    {/* Featured Guides */}
+                    <View style={styles.section}>
+                        <Text style={styles.sectionTitle}>Featured guides from users</Text>
+                        <FlatList
+                            data={featuredGuidesData}
+                            renderItem={renderFeaturedGuide}
+                            keyExtractor={(item) => item.id}
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            contentContainerStyle={styles.flatListContent}
+                        />
+                    </View>
+
+                    {/* Weekend Trips */}
+                    <View style={styles.section}>
+                        <Text style={styles.sectionTitle}>Weekend trips</Text>
+                        <FlatList
+                            data={weekendTripsData}
+                            renderItem={renderWeekendTrip}
+                            keyExtractor={(item) => item.id}
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            contentContainerStyle={styles.flatListContent}
+                        />
+                    </View>
+
+                    {/* Popular Destinations */}
+                    <View style={styles.section}>
+                        <Text style={styles.sectionTitle}>Popular destinations</Text>
+                        <FlatList
+                            data={popularDestinationsData}
+                            renderItem={renderPopularDestination}
+                            keyExtractor={(item) => item.id}
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            contentContainerStyle={styles.flatListContent}
+                        />
+                    </View>
+
+            </SafeAreaView>
+        </ScrollView>
+    );
+}
+
+
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
+    container: {
+        flex: 1,
+        backgroundColor: '#fff',
+    },
+    section: {
+        marginTop: 24,
+    },
+    sectionTitle: {
+        fontSize: 24,
+        fontWeight: '700',
+        color: '#1a1a1a',
+        marginBottom: 16,
+        paddingHorizontal: 20,
+    },
+    flatListContent: {
+        paddingHorizontal: 20,
+    },
+})
