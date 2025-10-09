@@ -1,9 +1,11 @@
 import {configureStore} from "@reduxjs/toolkit";
 import authReducer from "@/store/slices/auth-slice"
+import tripReducer from "@/store/slices/trips-slice"
 
 export const store = configureStore({
     reducer: {
         auth: authReducer,
+        trip: tripReducer
     },
     middleware: (getDefaultMiddleware) =>
         getDefaultMiddleware({

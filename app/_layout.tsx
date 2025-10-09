@@ -36,7 +36,7 @@ function RootNavigator() {
 
     useEffect(() => {
         dispatch(checkSession())
-    }, [])
+    }, [dispatch])
 
     return (
         <Stack>

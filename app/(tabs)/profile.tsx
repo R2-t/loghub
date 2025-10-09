@@ -1,65 +1,61 @@
 import {FlatList, TouchableOpacity, View, Text, StyleSheet, Modal, Pressable} from "react-native";
-import {useState} from "react";
-import {ArrowUpDown, Edit, MoreVertical, Share2, Trash2} from "lucide-react-native";
-import TripCard, {TripProps} from "@/components/trip-card-profile";
-import {SafeAreaProvider, SafeAreaView} from "react-native-safe-area-context";
-
-// Sample data
-const tripsData: TripProps[] = [
-    {
-        id: '1',
-        image: 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=400',
-        title: 'Example trip plan',
-        dates: 'Sep 21 - 24',
-        places: 33,
-        icon: 'S',
-        onMenuPress: () => {}
-    },
-    {
-        id: '2',
-        image: '',
-        title: 'Trip to Bogota',
-        dates: 'Sep 1 - 6',
-        places: 1,
-        icon: 'S',
-        onMenuPress: () => {}
-    },
-];
+import {useEffect, useState} from "react";
+import {ArrowUpDown, Edit, LogOut, Share2, Trash2} from "lucide-react-native";
+import TripCard from "@/components/trip-card-profile";
+import {SafeAreaView} from "react-native-safe-area-context";
+import {useAppDispatch, useAppSelector} from "@/store/hooks";
+import {signOut} from "@/store/slices/auth-slice";
+import {deleteTrip, fetchTrips, setCurrentTrip} from "@/store/slices/trips-slice";
+import {TripWithRelations} from "@/types/trip.types";
+import {useRouter} from "expo-router";
 
 export default function Profile() {
     const [activeTab, setActiveTab] = useState<'trips' | 'guides'>('trips');
     const [modalVisible, setModalVisible] = useState(false);
-    const [selectedTrip, setSelectedTrip] = useState<TripProps | null>(null);
+    const router = useRouter()
+    const dispatch = useAppDispatch()
+    const {trips, loading, error, currentTrip} = useAppSelector((state) => state.trip)
 
-    const handleMenuPress = (trip: TripProps) => {
-        setSelectedTrip(trip);
+    const handleMenuPress = (trip: TripWithRelations) => {
+        dispatch(setCurrentTrip(trip));
         setModalVisible(true);
     };
 
     const handleShare = () => {
-        console.log('Share trip:', selectedTrip?.title);
-        setModalVisible(false);
-    };
-
-    const handleEdit = () => {
-        console.log('Edit trip:', selectedTrip?.title);
+        console.log('Share trip:', currentTrip?.title);
         setModalVisible(false);
     };
 
     const handleDelete = () => {
-        console.log('Delete trip:', selectedTrip?.title);
+        if (currentTrip !== null) {
+            dispatch(deleteTrip(currentTrip.id))
+        }
         setModalVisible(false);
     };
 
-    const renderTrip = ({ item }: { item: TripProps }) => <TripCard {...item} onMenuPress={() => handleMenuPress(item)}/>;
+    const handleSignOut = () => {
+        dispatch(signOut())
+    }
+
+    useEffect(() => {
+        dispatch(fetchTrips());
+    }, [dispatch]);
+
+    const renderTrip = ({ item }: { item: TripWithRelations }) =>
+        <TripCard {...item} onMenuPress={() => handleMenuPress(item)} onPress={() => {
+            dispatch(setCurrentTrip(item))
+            router.navigate("/trip-detail")
+        }}/>
+    ;
 
     return (
         <SafeAreaView style={styles.container}>
             {/* Static Header */}
             <View style={styles.header}>
                 {/* More Options */}
-                <TouchableOpacity style={styles.headerMore}>
-                    <MoreVertical size={24} color="#333" />
+                <TouchableOpacity style={styles.headerMore} onPress={handleSignOut}
+                >
+                    <LogOut size={24} color="#333" />
                 </TouchableOpacity>
 
                 {/* Profile Picture */}
@@ -67,7 +63,6 @@ export default function Profile() {
                     <View style={styles.profilePicturePlaceholder}>
                         <Text style={styles.profileIcon}>👤</Text>
                     </View>
-                    <Text style={styles.addPhotoText}>Add profile{'\n'}picture</Text>
                     <TouchableOpacity style={styles.editButton}>
                         <Edit size={18} color="#333" />
                     </TouchableOpacity>
@@ -116,7 +111,7 @@ export default function Profile() {
 
             {/* Scrollable Content */}
             <FlatList
-                data={activeTab === 'trips' ? tripsData : []}
+                data={activeTab === 'trips' ? trips : []}
                 renderItem={renderTrip}
                 keyExtractor={(item) => item.id}
                 contentContainerStyle={styles.listContent}
@@ -131,7 +126,10 @@ export default function Profile() {
                 animationType="slide"
                 transparent={true}
                 visible={modalVisible}
-                onRequestClose={() => setModalVisible(false)}
+                onRequestClose={() => {
+                    dispatch(setCurrentTrip(null))
+                    setModalVisible(false)
+                }}
             >
                 <Pressable
                     style={styles.modalOverlay}
@@ -143,11 +141,6 @@ export default function Profile() {
                         <TouchableOpacity style={styles.modalOption} onPress={handleShare}>
                             <Share2 size={24} color="#333" />
                             <Text style={styles.modalOptionText}>Share</Text>
-                        </TouchableOpacity>
-
-                        <TouchableOpacity style={styles.modalOption} onPress={handleEdit}>
-                            <Edit size={24} color="#333" />
-                            <Text style={styles.modalOptionText}>Edit</Text>
                         </TouchableOpacity>
 
                         <TouchableOpacity style={styles.modalOption} onPress={handleDelete}>
@@ -174,9 +167,9 @@ const styles = StyleSheet.create({
         borderBottomRightRadius: 20,
     },
     headerMore: {
-        position: 'absolute',
-        top: 60,
-        right: 20,
+        alignSelf: "flex-end",
+        marginTop: 15,
+        marginRight: 15
     },
     profilePictureContainer: {
         marginTop: 20,
@@ -193,14 +186,6 @@ const styles = StyleSheet.create({
     },
     profileIcon: {
         fontSize: 50,
-    },
-    addPhotoText: {
-        position: 'absolute',
-        fontSize: 13,
-        color: '#666',
-        fontWeight: '500',
-        textAlign: 'center',
-        top: 35,
     },
     editButton: {
         position: 'absolute',

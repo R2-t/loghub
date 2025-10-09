@@ -1,22 +1,18 @@
 import React from "react";
 import {Pressable, View, Image, Text, TouchableOpacity, StyleSheet} from "react-native";
 import {MoreVertical} from "lucide-react-native";
+import {TripWithRelations} from "@/types/trip.types";
 
-export interface TripProps {
-    id: string;
-    image: string;
-    title: string;
-    dates: string;
-    places: number;
-    icon: string;
+export interface TripProps extends TripWithRelations {
     onMenuPress: () => void;
+    onPress: () => void;
 }
 
-const TripCard: React.FC<TripProps> = ({ image, title, dates, places, icon, onMenuPress }) => (
-    <Pressable style={styles.tripCard}>
+const TripCard: React.FC<TripProps> = ({ cover_image_url, title, start_date, end_date, created_at, total_budget, id, onMenuPress, onPress }) => (
+    <Pressable style={styles.tripCard} onPress={onPress}>
         <View style={styles.tripImageContainer}>
-            {image ? (
-                <Image source={{ uri: image }} style={styles.tripImage} />
+            {cover_image_url ? (
+                <Image source={{ uri: cover_image_url }} style={styles.tripImage} />
             ) : (
                 <View style={styles.tripImagePlaceholder} />
             )}
@@ -24,11 +20,8 @@ const TripCard: React.FC<TripProps> = ({ image, title, dates, places, icon, onMe
         <View style={styles.tripInfo}>
             <Text style={styles.tripTitle}>{title}</Text>
             <View style={styles.tripMeta}>
-                <View style={styles.iconBadge}>
-                    <Text style={styles.iconText}>{icon}</Text>
-                </View>
                 <Text style={styles.tripDetails}>
-                    {dates} • {places} {places === 1 ? 'place' : 'places'}
+                    {start_date} - {end_date}
                 </Text>
             </View>
         </View>

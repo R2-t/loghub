@@ -3,6 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ActivityInd
 import { useRouter } from 'expo-router';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { signIn, clearError } from '@/store/slices/auth-slice';
+import constants from "@/constants/brand"
 
 export default function LoginScreen() {
     const [email, setEmail] = useState('');
@@ -36,12 +37,11 @@ export default function LoginScreen() {
     return (
         <View style={styles.container}>
             <View style={styles.logoContainer}>
-                <View style={styles.logo} />
-                <Text style={styles.logoText}>wanderlog</Text>
+                <Text style={styles.logoText}>{constants.serviceName}</Text>
             </View>
 
             <View style={styles.form}>
-                <Text style={styles.title}>Welcome back</Text>
+                <Text style={styles.title}>{constants.loginScreen.title}</Text>
 
                 <TextInput
                     style={styles.input}
@@ -68,13 +68,13 @@ export default function LoginScreen() {
                     {isLoading ? (
                         <ActivityIndicator color="#fff" />
                     ) : (
-                        <Text style={styles.buttonText}>Login</Text>
+                        <Text style={styles.buttonText}>{constants.loginScreen.action}</Text>
                     )}
                 </TouchableOpacity>
 
                 <TouchableOpacity onPress={() => router.navigate("/(auth)/signup")}>
                     <Text style={styles.linkText}>
-                        Don&#39;t have an account? <Text style={styles.linkBold}>Sign up</Text>
+                        {constants.loginScreen.createAccountMessage} <Text style={styles.linkBold}>{constants.loginScreen.createAccountActionMessage}</Text>
                     </Text>
                 </TouchableOpacity>
             </View>
